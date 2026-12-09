@@ -8,7 +8,6 @@
     "workbench.tree.indent": 12,
     "window.zoomLevel": -0.75,
     "editor.cursorStyle": "line-thin",
-    "workbench.colorTheme": "Solarized Dark",
     "terminal.integrated.cursorStyle": "line",
     "editor.cursorBlinking": "smooth",
     "cSpell.enabledLanguageIds": [
@@ -207,5 +206,17 @@
     "extensions.ignoreRecommendations": true,
     "editor.fontSize": 16,
     "sonarlint.automaticAnalysis": false,
-    "diffEditor.ignoreTrimWhitespace": false
+    "diffEditor.ignoreTrimWhitespace": false,
+    "json.schemaDownload.trustedDomains": {
+        "https://schemastore.azurewebsites.net/": true,
+        "https://raw.githubusercontent.com/microsoft/vscode/": true,
+        "https://raw.githubusercontent.com/devcontainers/spec/": true,
+        "https://www.schemastore.org/": true,
+        "https://json.schemastore.org/": true,
+        "https://spec.openapis.org/": true,
+        "https://json-schema.org/": true,
+        "https://developer.microsoft.com/json-schemas/": true,
+        "https://biomejs.dev": true
+    },
+    "workbench.colorTheme": "Solarized Dark"
 }

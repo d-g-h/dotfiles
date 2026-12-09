@@ -64,7 +64,51 @@ vim.api.nvim_create_autocmd('FileType', {
 -- 6. LSP (native 0.12 approach)
 --    nvim-lspconfig provides the config definitions in its lsp/ directory.
 --    vim.lsp.enable() discovers and activates them by name.
-vim.lsp.enable({ 'lua_ls', 'ts_ls', 'oxlint', 'oxfmt', 'tailwindcss' })
+
+local function find_typescript_root(start_dir)
+  local dir = start_dir
+  while dir and dir ~= '' do
+    local tsserver = vim.fs.joinpath(dir, 'node_modules/typescript/lib/tsserver.js')
+    if vim.fn.filereadable(tsserver) == 1 then
+      return dir
+    end
+    local parent = vim.fs.dirname(dir)
+    if parent == dir then
+      break
+    end
+    dir = parent
+  end
+end
+
+local function ts_ls_marker_root(bufnr)
+  local root_markers = { 'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'bun.lockb', 'bun.lock' }
+  root_markers = vim.fn.has('nvim-0.11.3') == 1 and { root_markers, { '.git' } }
+    or vim.list_extend(root_markers, { '.git' })
+  local deno_root = vim.fs.root(bufnr, { 'deno.json', 'deno.jsonc' })
+  local deno_lock_root = vim.fs.root(bufnr, { 'deno.lock' })
+  local project_root = vim.fs.root(bufnr, root_markers)
+  if deno_lock_root and (not project_root or #deno_lock_root > #project_root) then
+    return
+  end
+  if deno_root and (not project_root or #deno_root >= #project_root) then
+    return
+  end
+  return project_root
+end
+
+-- Skip ts_ls when the workspace has no installed typescript (avoid initialize RPC errors).
+vim.lsp.config('ts_ls', {
+  root_dir = function(bufnr, on_dir)
+    local fname = vim.api.nvim_buf_get_name(bufnr)
+    local start = (#fname > 0 and vim.fs.dirname(fname)) or vim.fn.getcwd()
+    local ts_root = find_typescript_root(ts_ls_marker_root(bufnr) or start)
+    if ts_root then
+      on_dir(ts_root)
+    end
+  end,
+})
+
+vim.lsp.enable({ 'lua_ls', 'ts_ls', 'oxlint', 'eslint', 'tailwindcss' })
 
 -- Common keymaps on LSP attach (grn, gra, grr, gri, gO, K, CTRL-S are defaults)
 vim.api.nvim_create_autocmd('LspAttach', {

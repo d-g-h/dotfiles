@@ -2,22 +2,51 @@ local wezterm = require 'wezterm'
 
 local config = {}
 
+config.enable_tab_bar = false
 config.color_scheme = 'Solarized (dark) (terminal.sexy)'
-config.font = wezterm.font { family = 'Monaco' }
+config.font = wezterm.font { family = 'Monaco', weight = 'Regular' }
+-- Bold = brighter ANSI color only; never embolden glyphs
+config.bold_brightens_ansi_colors = 'BrightOnly'
+
+-- Force EVERY style (Bold, Dim/Half, Italic) to render as plain, crisp Monaco Regular
+local PLAIN_MONACO_RULES = {
+  {
+    intensity = 'Bold',
+    italic = false,
+    font = wezterm.font { family = 'Monaco', weight = 'Regular' },
+  },
+  {
+    intensity = 'Bold',
+    italic = true,
+    font = wezterm.font { family = 'Monaco', weight = 'Regular' },
+  },
+  {
+    intensity = 'Half',
+    italic = false,
+    font = wezterm.font { family = 'Monaco', weight = 'Regular' },
+  },
+  {
+    intensity = 'Half',
+    italic = true,
+    font = wezterm.font { family = 'Monaco', weight = 'Regular' },
+  },
+  {
+    intensity = 'Normal',
+    italic = true,
+    font = wezterm.font { family = 'Monaco', weight = 'Regular' },
+  },
+}
+
+-- Apply on startup so Bold never synthesizes before a profile keybinding
+config.font_rules = PLAIN_MONACO_RULES
 
 local RETINA = {
   font_size = 14.0,
   cell_width = 0.8,
   freetype_load_target = 'Mono',
-  font_rules = {
-    {
-      intensity = 'Bold',
-      font = wezterm.font {
-        family = 'Monaco',
-        weight = 'ExtraLight',
-      },
-    },
-  },
+  freetype_load_flags = nil,
+  harfbuzz_features = nil,
+  font_rules = PLAIN_MONACO_RULES,
 }
 
 local EXTERNAL = {
@@ -27,16 +56,7 @@ local EXTERNAL = {
   freetype_load_target = 'Mono',
   freetype_load_flags = 'NO_HINTING|MONOCHROME',
   harfbuzz_features = { 'calt=0', 'clig=0', 'liga=0' },
-  font_rules = {
-    {
-      intensity = 'Bold',
-      font = wezterm.font {
-        family = 'Monaco',
-        weight = 'Thin',
-        style = 'Italic',
-      },
-    },
-  },
+  font_rules = PLAIN_MONACO_RULES,
 }
 
 local function apply_profile(window, profile_name)
@@ -48,10 +68,10 @@ local function apply_profile(window, profile_name)
   overrides.font = profile.font
   overrides.freetype_load_flags = profile.freetype_load_flags
   overrides.freetype_load_target = profile.freetype_load_target
+  overrides.harfbuzz_features = profile.harfbuzz_features
   overrides.font_rules = profile.font_rules
 
   window:set_config_overrides(overrides)
-  window:set_right_status(profile_name)
   window:toast_notification('WezTerm', 'Profile: ' .. profile_name, nil, 1500)
 end
 
